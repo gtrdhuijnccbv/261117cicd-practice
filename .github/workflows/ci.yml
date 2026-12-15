@@ -1,14 +1,41 @@
 name: ci
 on: [push, pull_request]
+
 jobs:
-  build_test:
+  ci-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
           cache: 'npm'
-      - run: npm ci
-      - run: npm run lint && npm test -- --ci
-      - run: npm run build
+
+      # 后端
+      - name: Backend install
+        working-directory: apps/backend
+        run: npm ci
+
+      - name: Backend lint
+        working-directory: apps/backend
+        run: npm run lint
+
+      - name: Backend test
+        working-directory: apps/backend
+        run: npm test
+
+      # 前端
+      - name: Frontend install
+        working-directory: apps/frontend
+        run: npm ci
+
+      - name: Frontend test
+        working-directory: apps/frontend
+        run: npm test
+
+      - name: Frontend build
+        working-directory: apps/frontend
+        run: npm run build
